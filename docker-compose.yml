@@ -1,0 +1,29 @@
+services:
+  rabbitmq:
+    image: rabbitmq:management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  order.api:
+    image: ${DOCKER_REGISTRY-}orderapi
+    build:
+      context: .
+      dockerfile: Order.API/Dockerfile
+    depends_on:
+    - rabbitmq
+
+  payment-worker:
+    build: ./Order.Workers/PaymentWorker
+    depends_on:
+      - rabbitmq
+
+  inventory-worker:
+    build: ./Order.Workers/InventoryWorker
+    depends_on:
+      - rabbitmq
+
+  shipping-worker:
+    build: ./Order.Workers/ShippingWorker
+    depends_on:
+      - rabbitmq

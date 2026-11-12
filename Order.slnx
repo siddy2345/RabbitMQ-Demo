@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="Order.API/Order.API.csproj" />
+  <Project Path="Order.Shared/Order.Shared.csproj" Id="8fe8ea17-98cd-4fde-bf1e-d9c1d3162bd0" />
+  <Project Path="Order.Workers/InventoryWorker/InventoryWorker.csproj" Id="f510cddd-df3b-4e6b-be04-53c35d9a89fa" />
+  <Project Path="Order.Workers/PaymentWorker/PaymentWorker.csproj" Id="2654a5a7-2688-4963-8fff-294d554aa732" />
+  <Project Path="Order.Workers/ShippingWorker/ShippingWorker.csproj" Id="dcebd78d-6c4d-4af7-952d-3c1faef37cb6" />
+</Solution>
