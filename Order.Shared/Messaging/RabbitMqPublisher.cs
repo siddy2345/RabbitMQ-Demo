@@ -14,7 +14,7 @@ public class RabbitMqPublisher : IMessagePublisher
 
     public static async Task<RabbitMqPublisher> CreateAsync(IConnection connection)
     {
-        var channel = await connection.CreateChannelAsync();
+        var channel = await connection.CreateChannelAsync().ConfigureAwait(false);
         return new RabbitMqPublisher(channel);
     }
 
@@ -22,7 +22,7 @@ public class RabbitMqPublisher : IMessagePublisher
     {
         var body = JsonSerializer.SerializeToUtf8Bytes(message);
 
-        await _channel.QueueDeclareAsync(queueName, durable: true, exclusive: false, autoDelete: false);
-        await _channel.BasicPublishAsync(exchange: "", routingKey: queueName, body: body);
+        await _channel.QueueDeclareAsync(queueName, durable: true, exclusive: false, autoDelete: false).ConfigureAwait(false);
+        await _channel.BasicPublishAsync(exchange: "", routingKey: queueName, body: body).ConfigureAwait(false);
     }
 }

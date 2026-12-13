@@ -18,8 +18,8 @@ var factory = new ConnectionFactory()
 {
     HostName = builder.Configuration["RabbitMq:Host"] ?? "localhost"
 };
-var connection = await factory.CreateConnectionAsync();
-var publisher = await RabbitMqPublisher.CreateAsync(connection);
+var connection = await factory.CreateConnectionAsync().ConfigureAwait(false);
+var publisher = await RabbitMqPublisher.CreateAsync(connection).ConfigureAwait(false);
 
 builder.Services.AddSingleton<IMessagePublisher>(publisher);
 
