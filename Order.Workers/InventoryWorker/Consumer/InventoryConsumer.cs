@@ -7,10 +7,11 @@ using System.Text.Json;
 
 namespace InventoryWorker.Consumer;
 
-public class InventoryConsumer : BackgroundService
+public class InventoryConsumer : BackgroundService, IAsyncDisposable
 {
     private readonly IConnection _connection;
     private readonly IMessagePublisher _publisher;
+    private IChannel? _channel;
 
     public InventoryConsumer(IConnection connection, IMessagePublisher publisher)
     {
@@ -20,22 +21,22 @@ public class InventoryConsumer : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var channel = await _connection.CreateChannelAsync().ConfigureAwait(false);
+        _channel = await _connection.CreateChannelAsync().ConfigureAwait(false);
 
-        await channel.QueueDeclareAsync(
+        await _channel.QueueDeclareAsync(
             QueueNames.PaymentProcessed,
             durable: true,
             exclusive: false,
             autoDelete: false).ConfigureAwait(false);
 
-        var consumer = new AsyncEventingBasicConsumer(channel);
+        var consumer = new AsyncEventingBasicConsumer(_channel);
         consumer.ReceivedAsync += async (_, args) =>
         {
             var evt = JsonSerializer.Deserialize<PaymentProcessedEvent>(args.Body.Span)!;
 
             if (!evt.Success)
             {
-                await channel.BasicAckAsync(args.DeliveryTag, false).ConfigureAwait(false); // nothing to reserve
+                await _channel.BasicAckAsync(args.DeliveryTag, false).ConfigureAwait(false); // nothing to reserve
             }
 
             Console.WriteLine($"Reserving stock for Order {evt.OrderId}");
@@ -45,10 +46,16 @@ public class InventoryConsumer : BackgroundService
                 QueueNames.InventoryReserved,
                 new InventoryReservedEvent(evt.OrderId, evt.Product, evt.Quantity)).ConfigureAwait(false);
 
-            await channel.BasicAckAsync(args.DeliveryTag, false).ConfigureAwait(false);
+            await _channel.BasicAckAsync(args.DeliveryTag, false).ConfigureAwait(false);
         };
 
-        await channel.BasicConsumeAsync(QueueNames.PaymentProcessed, autoAck: false, consumer).ConfigureAwait(false);
+        await _channel.BasicConsumeAsync(QueueNames.PaymentProcessed, autoAck: false, consumer).ConfigureAwait(false);
         await Task.Delay(Timeout.Infinite, stoppingToken).ConfigureAwait(false);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_channel != null)
+            await _channel.CloseAsync().ConfigureAwait(false);
     }
 }

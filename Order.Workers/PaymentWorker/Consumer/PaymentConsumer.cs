@@ -6,7 +6,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 namespace PaymentWorker.Consumer;
-
+// ..Consumer does not make much sense, as it also publishes but the Worker Service is already named ..Worker
 internal class PaymentConsumer : BackgroundService, IAsyncDisposable
 {
     private readonly IConnection _connection;
