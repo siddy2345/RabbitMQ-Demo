@@ -35,7 +35,7 @@ internal class PaymentConsumer : BackgroundService, IAsyncDisposable
         consumer.ReceivedAsync += async (sender, args) =>
         {
             var body = args.Body.ToArray();
-            var message = JsonSerializer.Deserialize<OrderPlacedEvent>(body);
+            var message = JsonSerializer.Deserialize<OrderPlacedEvent>(body)!;
 
             Console.WriteLine($"Processing payment for Order {message.OrderId} - {message.Product} x{message.Quantity} @ {message.Price:C}");
 
@@ -45,7 +45,7 @@ internal class PaymentConsumer : BackgroundService, IAsyncDisposable
 
             await _publisher.PublishAsync(
                 QueueNames.PaymentProcessed, 
-                new PaymentProcessedEvent(message.OrderId, Success: true)).ConfigureAwait(false);
+                new PaymentProcessedEvent(message.OrderId, message.Product, message.Quantity, Success: true)).ConfigureAwait(false);
 
             await _channel.BasicAckAsync(args.DeliveryTag, multiple: false).ConfigureAwait(false);
         };
